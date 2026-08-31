@@ -1,3 +1,18 @@
+# Release artifacts
+target/
+
+# Atari 2600 build outputs
+build/
+*.bin
+*.a26
+*.rom
+*.lst
+*.sym
+bB.asm
+*.bas.asm
+includes.bB
+2600basic_variable_redefs.h
+
 # Prerequisites
 *.d
 
@@ -44,7 +59,6 @@
 
 # Kernel Module Compile Results
 *.mod*
-*.cmd
 .tmp_versions/
 modules.order
 Module.symvers

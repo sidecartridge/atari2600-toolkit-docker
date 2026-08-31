@@ -1,0 +1,22 @@
+name: Test
+
+# Trigger when a pull request is received
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - name: Run - build
+      run: make build
+    - name: Run - smoke test the tools
+      run: |
+        IMAGE="logronoide/atari2600-toolkit-docker-x86_64:$(cat version.txt)"
+        docker run --rm "${IMAGE}" dasm | head -n 2
+        docker run --rm "${IMAGE}" distella | head -n 3
+        docker run --rm "${IMAGE}" cl65 --version
+        docker run --rm "${IMAGE}" mos-atari2600-4k-clang --version
+        docker run --rm "${IMAGE}" bb -v
+        docker run --rm "${IMAGE}" python --version
