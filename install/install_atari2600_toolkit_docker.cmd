@@ -27,6 +27,15 @@ if /I "%ARCH%"=="ARM64" set "ARCH=arm64"
 set "THEDOCKER=%DOCKER_ACCOUNT%/atari2600-toolkit-docker-%ARCH%:%VCS2600_IMAGE_TAG%"
 echo Pulling image %THEDOCKER%...
 docker pull %THEDOCKER%
+if errorlevel 1 (
+    docker image inspect %THEDOCKER% >nul 2>&1
+    if errorlevel 1 (
+        echo ERROR: could not pull %THEDOCKER% and no local image with that tag exists.
+        echo Check the version tag, the DOCKER_ACCOUNT value and your network connection. vcs2600 was NOT installed.
+        exit /b 1
+    )
+    echo WARNING: could not pull %THEDOCKER%; using the local image with that tag.
+)
 
 set "INSTALL_DIR=%USERPROFILE%\AppData\Local\atari2600-toolkit-docker"
 echo Installing to %INSTALL_DIR%...

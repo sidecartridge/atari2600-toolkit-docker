@@ -18,7 +18,18 @@ make publish   # Build + push to Docker Hub (needs DOCKERHUB_USERNAME/PASSWORD)
 
 - Version lives in `version.txt`; `DOCKER_ACCOUNT` defaults to `logronoide` (override with `make DOCKER_ACCOUNT=...`).
 - To smoke-test a tool without the wrapper: `docker run --rm logronoide/atari2600-toolkit-docker-x86_64:latest dasm`.
-- Demos (`demo/*/Makefile`) run **on the host** and require the `vcs2600` wrapper installed (or a shim); they invoke the container per tool call. Set `VCS2600_NO_TTY=1` when driving them from non-interactive contexts (CI, agents).
+- Demos (`demo/*/Makefile`) run **on the host** and require the `vcs2600` wrapper installed (or a shim); they invoke the container per tool call. Set `VCS2600_NO_TTY=1` when driving them from non-interactive contexts (CI, agents). Each demo Makefile defines `VCS2600 = vcs2600`, so a locally built image can be used without installing the wrapper:
+  ```bash
+  cd demo/ASM && make VCS2600="docker run --rm -v $PWD:/workspace --user $(id -u):$(id -g) logronoide/atari2600-toolkit-docker-<arch>:latest"
+  ```
+
+### Testing
+
+There are no unit tests. The PR workflow (`.github/workflows/test.yml`) runs `make build` and then one `docker run` per tool (`dasm`, `distella`, `cl65 --version`, `mos-atari2600-4k-clang --version`, `bb -v`, `python --version`) against the **x86_64** image. To run the same check locally on Apple Silicon, build with `make ARCH=x86_64 build`. A plain `make build` there produces the `-arm64` image, which has no LLVM-MOS, so the clang check will fail on it.
+
+### Adding or bumping a tool
+
+Several files must change together: the Dockerfile (build stage + pinned ARG + runtime COPY/PATH), the help text in `entrypoint.sh`, the smoke test in `test.yml`, the README "Tools available" section (plus a `demo/` project if it is a new toolchain), and `CHANGELOG.md`.
 
 ## Architecture
 
@@ -38,4 +49,6 @@ Constraints to preserve:
 
 ## Releasing
 
-Bump `version.txt`, update `CHANGELOG.md`, then `make tag`. The Publish workflow (on `v*` tags) builds x86_64 + arm64 via QEMU, pushes to Docker Hub, and uploads the installer scripts to the versioned and `latest` GitHub releases.
+Bump `version.txt`, update `CHANGELOG.md`, then `make tag`. The Publish workflow (on `v*` tags) builds x86_64 + arm64 via QEMU, pushes `<version>`, `<version>-<date>` and `latest` image tags to Docker Hub, syncs the README to the Docker Hub description, and uploads the installer scripts to the versioned and `latest` GitHub releases. `make tag` force-moves the `latest` git tag (deletes and re-pushes it). The version is also baked into the image at `/etc/atari2600-toolkit-version` (via `--build-arg VERSION`), which is where the entrypoint help text reads it from.
+
+`AGENTS.md` carries a condensed copy of this guidance for other agents. Keep it in sync when changing architecture or conventions.

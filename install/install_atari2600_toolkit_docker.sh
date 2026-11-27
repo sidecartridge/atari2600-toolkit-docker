@@ -25,7 +25,15 @@ fi
 
 THEDOCKER="${DOCKER_ACCOUNT}/atari2600-toolkit-docker-${ARCH}:${VCS2600_IMAGE_TAG}"
 echo "Pulling image ${THEDOCKER}..."
-docker pull ${THEDOCKER}
+if ! docker pull "${THEDOCKER}"; then
+    if docker image inspect "${THEDOCKER}" > /dev/null 2>&1; then
+        echo "WARNING: could not pull ${THEDOCKER}; using the local image with that tag."
+    else
+        echo "ERROR: could not pull ${THEDOCKER} and no local image with that tag exists."
+        echo "Check the version tag, the DOCKER_ACCOUNT value and your network connection. vcs2600 was NOT installed."
+        exit 1
+    fi
+fi
 
 echo "Installing the command vcs2600 in /usr/local/bin. Please enter your root password if prompted..."
 cat << EOF > /usr/local/bin/vcs2600

@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 (2026-08-31) - release
+## v1.0.0 (2026-11-27) - release
 
 ### Features
 - First public release, modeled on the [Atari ST development toolkit docker image](https://github.com/sidecartridge/atarist-toolkit-docker).
@@ -13,5 +13,6 @@
   - Python 3.
 - `vcs2600` host wrapper installed by `install/install_atari2600_toolkit_docker.sh` (Unix) and `.cmd` (Windows): mounts the working folder in `/workspace`, runs the container with the host user/group id, and removes it afterwards.
 - `VCS2600_WORKING_FOLDER`, `VCS2600_QUIET`, `VCS2600_NO_TTY`, `VCS2600_IMAGE_TAG` and `DOCKER_ACCOUNT` environment variables, mirroring the ST toolkit conventions.
+- Installers stop with an error, without installing `vcs2600`, when the image pull fails and no local image with that tag exists.
 - Demo projects for each development path (ASM, C_CC65, C_LLVMMOS, BASIC) driven by host Makefiles.
 - Entrypoint uses `exec "$@"` so argument boundaries and signals are handled correctly, and prints a tool summary when invoked without arguments.
